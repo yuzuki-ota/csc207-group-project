@@ -1,7 +1,6 @@
 package use_case.review;
 
 import java.io.IOException;
-import java.util.List;
 
 import entity.Flashcard;
 import entity.ReviewSession;
@@ -19,12 +18,12 @@ public class ReviewInteractor implements ReviewInputBoundary {
     @Override
     public void startReview() {
         try {
-            final List<Flashcard> cards = deckStorage.getDeck().cardsForReview();
-            if (cards.isEmpty()) {
+            final ReviewSession nextSession = ReviewSession.fromDeck(deckStorage.getDeck());
+            if (nextSession.isFinished()) {
                 presenter.prepareFailView("Your deck is empty. Look up and save a word first.");
             }
             else {
-                session = new ReviewSession(cards);
+                session = nextSession;
                 showCurrentCard();
             }
         }
