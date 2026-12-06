@@ -48,8 +48,9 @@ Both tabs use the same deck file. Each tab has its own controller, interactor, a
 | Entity | Instance variables | Methods |
 | --- | --- | --- |
 | `Flashcard` | `word`, `partOfSpeech`, `definition`, `lastRating` (New, Again, or Got it) | `matchesMeaning(other)` compares the word, part of speech, and definition. `recordRating(rating)` updates the last rating. |
-| `Deck` | `cards`, in the order added | `addCard(card)` checks for a duplicate before adding. `cardsForReview()` returns the review order. |
-| `ReviewSession` | `orderedCards`, `currentIndex`, `gotItCount`, `againCount` | `currentCard()` returns the prompt. `advance(rating)` counts a completed rating and moves forward. `isFinished()` checks for the end of the deck. |
+| `Deck` | `cards`, in the order added | `addCard(card)` checks for a duplicate before adding. `reviewIterator()` starts a new traversal in review order. |
+| `ReviewCardIterator` | `again`, `remaining` | `hasNext()` checks for another card. `next()` takes the next card from the *Again* group first. Each group keeps its original deck order. |
+| `ReviewSession` | `cards` (the iterator), `currentCard`, `finished`, `gotItCount`, `againCount` | `currentCard()` returns the displayed card. After the rating is saved, `advance(rating)` counts it and moves to the next card. |
 
 ## API usage
 
