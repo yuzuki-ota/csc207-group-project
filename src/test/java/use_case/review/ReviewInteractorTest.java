@@ -72,6 +72,33 @@ class ReviewInteractorTest {
     }
 
     @Test
+    void activeReviewKeepsItsOrderWhenTheDeckChanges() {
+        final DeckStorageStub storage = new DeckStorageStub();
+        final Flashcard book = storage.deck.addCard(new Flashcard("book", "noun", "A written work."));
+        final Flashcard read = storage.deck.addCard(new Flashcard("read", "verb", "Look at written words."));
+        final Flashcard page = storage.deck.addCard(new Flashcard("page", "noun", "One side of a sheet."));
+        read.recordRating(Flashcard.AGAIN);
+        final TestPresenter presenter = new TestPresenter();
+        final ReviewInteractor interactor = new ReviewInteractor(storage, presenter);
+
+        interactor.startReview();
+        page.recordRating(Flashcard.AGAIN);
+        final Flashcard write = storage.deck.addCard(new Flashcard("write", "verb", "Put words on paper."));
+        write.recordRating(Flashcard.AGAIN);
+        interactor.rateCard(new ReviewInputData(true));
+        interactor.rateCard(new ReviewInputData(true));
+        interactor.rateCard(new ReviewInputData(false));
+
+        assertEquals(Arrays.asList("read", "book", "page"), presenter.words);
+        assertEquals(2, presenter.summary.getGotItCount());
+        assertEquals(1, presenter.summary.getAgainCount());
+        assertEquals(Flashcard.GOT_IT, book.getLastRating());
+        interactor.startReview();
+        interactor.rateCard(new ReviewInputData(true));
+        assertEquals(Arrays.asList("read", "book", "page", "page", "write"), presenter.words);
+    }
+
+    @Test
     void ratingIsRecordedOnTheCardAfterItIsSaved() {
         final DeckStorageStub storage = new DeckStorageStub();
         final Flashcard card = new Flashcard("hello", "interjection", "A greeting.");

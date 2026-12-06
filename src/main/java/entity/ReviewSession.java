@@ -1,16 +1,33 @@
 package entity;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class ReviewSession {
-    private final List<Flashcard> orderedCards;
-    private int currentIndex;
+    private final Iterator<Flashcard> cards;
+    private Flashcard currentCard;
+    private boolean finished;
     private int gotItCount;
     private int againCount;
 
     public ReviewSession(List<Flashcard> orderedCards) {
-        this.orderedCards = new ArrayList<>(orderedCards);
+        this(new ArrayList<>(orderedCards).iterator());
+    }
+
+    private ReviewSession(Iterator<Flashcard> cards) {
+        this.cards = cards;
+        moveToNextCard();
+    }
+
+    /**
+     * Starts a session in the deck's current review order.
+     *
+     * @param deck the deck to practise
+     * @return a session with its own position in the deck
+     */
+    public static ReviewSession fromDeck(Deck deck) {
+        return new ReviewSession(deck.reviewIterator());
     }
 
     /**
@@ -19,11 +36,7 @@ public class ReviewSession {
      * @return the current card, or null when the session is finished
      */
     public Flashcard currentCard() {
-        Flashcard current = null;
-        if (!isFinished()) {
-            current = orderedCards.get(currentIndex);
-        }
-        return current;
+        return currentCard;
     }
 
     /**
@@ -46,11 +59,11 @@ public class ReviewSession {
         else {
             throw new IllegalArgumentException("Choose Again or Got it.");
         }
-        currentIndex++;
+        moveToNextCard();
     }
 
     public boolean isFinished() {
-        return currentIndex >= orderedCards.size();
+        return finished;
     }
 
     public int getGotItCount() {
@@ -59,5 +72,15 @@ public class ReviewSession {
 
     public int getAgainCount() {
         return againCount;
+    }
+
+    private void moveToNextCard() {
+        finished = !cards.hasNext();
+        if (finished) {
+            currentCard = null;
+        }
+        else {
+            currentCard = cards.next();
+        }
     }
 }

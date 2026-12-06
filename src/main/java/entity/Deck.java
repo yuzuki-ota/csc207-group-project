@@ -1,6 +1,7 @@
 package entity;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class Deck {
@@ -43,22 +44,22 @@ public class Deck {
     }
 
     /**
+     * Starts a separate traversal with cards last marked Again first.
+     *
+     * @return an iterator with the membership and order fixed at the start
+     */
+    public Iterator<Flashcard> reviewIterator() {
+        return new ReviewCardIterator(cards);
+    }
+
+    /**
      * Orders cards marked Again before the rest, preserving insertion order in each group.
      *
      * @return a new list in review order
      */
     public List<Flashcard> cardsForReview() {
         final List<Flashcard> orderedCards = new ArrayList<>();
-        for (Flashcard card : cards) {
-            if (Flashcard.AGAIN.equals(card.getLastRating())) {
-                orderedCards.add(card);
-            }
-        }
-        for (Flashcard card : cards) {
-            if (!Flashcard.AGAIN.equals(card.getLastRating())) {
-                orderedCards.add(card);
-            }
-        }
+        reviewIterator().forEachRemaining(orderedCards::add);
         return orderedCards;
     }
 }

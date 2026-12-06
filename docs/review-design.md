@@ -1,6 +1,6 @@
 # Review saved words: design
 
-Each box in the class diagram is one of our packages, and the packages match the Clean Architecture layers. `entity` is the innermost layer, then `use_case`, then `interface_adapter`, with `view` and `data_access` on the outside. No arrow goes from an inner layer to an outer one. `ReviewInteractor` only uses the entities and the interfaces in `use_case`, so it doesn't depend on Swing or on how the deck is stored. `app.Main` creates the objects and connects them, so it isn't shown.
+The project packages in the class diagram match the Clean Architecture layers. `entity` is the innermost layer, then `use_case`, then `interface_adapter`, with `view` and `data_access` on the outside. `Iterator` comes from `java.util`. No arrow goes from an inner layer to an outer one. `ReviewInteractor` only uses the entities and the interfaces in `use_case`, so it doesn't depend on Swing or on how the deck is stored. `app.Main` creates the objects and connects them, so it isn't shown.
 
 ## Class diagram
 
@@ -55,16 +55,26 @@ classDiagram
 
     namespace entity {
         class Deck {
+            +reviewIterator() Iterator~Flashcard~
             +cardsForReview() List~Flashcard~
+        }
+        class ReviewCardIterator {
+            +hasNext() boolean
+            +next() Flashcard
         }
         class Flashcard {
             +recordRating(String rating)
         }
         class ReviewSession {
+            +fromDeck(Deck deck) ReviewSession
             +currentCard() Flashcard
             +advance(String rating)
             +isFinished() boolean
         }
+    }
+
+    class Iterator~Flashcard~ {
+        <<interface>>
     }
 
     ReviewView --> ReviewController
@@ -83,8 +93,13 @@ classDiagram
     FileDeckDataAccessObject ..|> ReviewDataAccessInterface
     FileDeckDataAccessObject --> Deck
     Deck o-- Flashcard
+    Deck ..> ReviewCardIterator : creates
+    ReviewCardIterator ..|> Iterator
+    ReviewSession --> Iterator
     ReviewSession o-- Flashcard
 ```
+
+When review starts, `ReviewSession.fromDeck(deck)` asks the deck for a fresh iterator. `ReviewCardIterator` reads the deck once and places each card in one of two queues. Cards last marked *Again* come first. Newly added cards and changes to ratings during a session affect the next session's order. Each session has its own iterator and keeps its displayed card until the rating is saved.
 
 ## Rating a card
 
